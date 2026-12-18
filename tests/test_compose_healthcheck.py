@@ -1,8 +1,8 @@
-"""The docker-compose healthcheck probe, run for real against a local HTTP server.
+"""The docker-compose liveness settings: the healthcheck probe and the restart policy.
 
-The probe is the Python one-liner in ``docker-compose.yml``. It must pass on any
-answer below 500 (the server answers an unauthenticated probe with 401) and fail
-on a 5xx or when nothing answers.
+The probe is the Python one-liner in ``docker-compose.yml``, run for real against a
+local HTTP server. It must pass on any answer below 500 (the server answers an
+unauthenticated probe with 401) and fail on a 5xx or when nothing answers.
 """
 
 import re
@@ -60,6 +60,18 @@ def test_probe_fails_when_nothing_listens():
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     assert _run_probe(port) != 0
+
+
+def test_service_comes_back_after_a_docker_daemon_restart():
+    """Without a policy the container stays down when dockerd restarts.
+
+    On 2026-12-17 an `apt upgrade` of containerd and docker-ce restarted the daemon:
+    every container with `unless-stopped` came back, this one stayed exited (code 0)
+    for eight hours. `unless-stopped` also keeps a deliberate `docker stop` stopped.
+    """
+    service = COMPOSE.split("services:", 1)[1].split("\n  odoo-mcp:", 1)[1]
+    policies = re.findall(r"^    restart:\s*(\S+)\s*$", service, re.MULTILINE)
+    assert policies == ["unless-stopped"]
 
 
 def test_healthcheck_is_not_in_the_dockerfile():

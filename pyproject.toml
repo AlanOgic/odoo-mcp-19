@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "odoo-mcp-19"
-version = "2.3.0"
+version = "2.4.0"
 description = "MCP Server for Odoo 19+ with v2 JSON-2 API Support"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -26,7 +26,7 @@ dependencies = [
     # connection, MCP SDK v2, background tasks via the fastmcp-tasks extension.
     # The ceiling is deliberate: a FastMCP major is not a drop-in (see
     # docs/mcp-2026-07-28-migration.md). tests/test_dependency_pins.py enforces it.
-    "fastmcp[tasks]>=4.2.3,<5",
+    "fastmcp[tasks]>=4.2.10,<5",
     "requests>=2.32.4",
     "python-dotenv>=1.0.0",
     "cryptography>=42",
