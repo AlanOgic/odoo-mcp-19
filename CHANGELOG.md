@@ -15,6 +15,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   STDIO. Docker reports the state only; it does not restart the container.
 
 ### Changed
+- **`fastmcp[tasks]>=4.2.10,<5`** (was `>=4.2.3`). The suite runs on 4.2.10 with MCP SDK 2.3.0
+  (1279 passed, both protocol eras, `batch_execute` inline and as a task). The floor brings the
+  4.2.7 – 4.2.10 security fixes into every install and every image: a resource URI spelled
+  another way (`%33`, a `#fragment`) resolves to the URI its template forwards before
+  authorization, templates bound their matching, tokens without a subject stop sharing session
+  state. Two upstream changes show here. A background task whose result does not match the
+  tool's output schema now fails, as an inline call already did. A server that `run()`s on a
+  loopback address (the `locked` default `MCP_HOST=127.0.0.1`) answers `421` to a `Host` or
+  `Origin` naming another host: behind a reverse proxy, list its hostname in
+  `FASTMCP_HTTP_ALLOWED_HOSTS` as a JSON list (`'["mcp.example.com"]'`; a comma-separated value
+  stops the server at import). The Docker image is unaffected: compose sets `MCP_HOST=0.0.0.0`.
 - **`odoo://session-bootstrap` is a digest that fits one default `read_resource`.** It was five
   full quick-schemas, 60 KB against a 15 000-char budget: a bridge client received a quarter of
   it. Each model now gets `required`, `writable` (writable fields grouped by type, relational
@@ -26,6 +37,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   read it should read `odoo://bundle/{models}`.
 
 ### Fixed
+- **The compose service comes back after a Docker daemon restart.** `docker-compose.yml` had no
+  `restart:` policy, so when an upgrade of containerd / docker-ce restarted dockerd, every
+  container with a policy came back and this one stayed exited (code 0) until someone started
+  it. It is now `restart: unless-stopped`: a container that exits, or that dockerd stopped,
+  is started again; a deliberate `docker stop` stays stopped. `unhealthy` is still report-only.
+  A policy set by hand with `docker update` is lost at the next `compose up` that recreates the
+  container; the compose file is what keeps it.
 - **A truncated `read_resource` answer is valid JSON.** A payload over `max_chars` was cut at a
   character offset, followed by a second JSON document: no parser accepted it, and ten of the 38
   resources are over the default on a real instance. Trailing items of the collection that

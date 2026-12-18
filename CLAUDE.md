@@ -212,6 +212,8 @@ execute_method("sale.order", "action_confirm", args_json='[[15]]',
 | HTTP bind | `127.0.0.1` | `MCP_HOST=0.0.0.0` |
 | Live `fields_get` payload pre-flight | on | `MCP_VALIDATE_PAYLOADS=false` |
 
+A loopback bind gets FastMCP's Host/Origin guard (4.2.9+): a reverse proxy that forwards its public hostname receives `421` until that name is in `FASTMCP_HTTP_ALLOWED_HOSTS`, which must be a JSON list (`'["mcp.example.com"]'`; a comma-separated value fails at import). Docker is unaffected: compose pins `MCP_HOST=0.0.0.0` inside the container.
+
 Each protection is independently overridable. Read `odoo://server-status` to see the resolved profile at runtime, including any foot-gun warnings.
 
 Three helpers are the single sources of truth — reuse them rather than re-deriving the rules:

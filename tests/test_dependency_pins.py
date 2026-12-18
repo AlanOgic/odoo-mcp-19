@@ -38,9 +38,9 @@ MIGRATION_DOC = "docs/mcp-2026-07-28-migration.md"
 FASTMCP_MAJOR = 4
 MCP_SDK_MAJOR = 2
 
-# The release just below the oldest one the full suite was verified on (4.2.3).
+# The release just below the oldest one the full suite was verified on (4.2.10).
 # Fixed on purpose: see test_fastmcp_floor_not_below_tested_baseline.
-FASTMCP_LAST_UNVERIFIED = Version("4.2.2")
+FASTMCP_LAST_UNVERIFIED = Version("4.2.9")
 
 # FastMCP 4.2.0 requires Python 3.11: on 3.10 an install silently resolves the 4.1.x line.
 PYTHON_LAST_UNSUPPORTED = Version("3.10")
