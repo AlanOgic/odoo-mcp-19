@@ -2,6 +2,10 @@ services:
   odoo-mcp:
     build: .
     container_name: odoo-mcp-19
+    # Brings the server back when the container exits or dockerd restarts (a
+    # containerd / docker-ce upgrade restarts it); a deliberate `docker stop`
+    # stays stopped. It does not act on `unhealthy` (see the healthcheck).
+    restart: unless-stopped
     ports:
       - "${MCP_BIND:-127.0.0.1}:${MCP_PORT:-8080}:${MCP_PORT:-8080}"
     # Liveness of the HTTP event loop: any answer below 500 counts (an
