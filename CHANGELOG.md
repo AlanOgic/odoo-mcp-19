@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-18
+
 ### Added
 - **`docker-compose.yml` has a healthcheck.** Every 60 s a Python one-liner requests `/mcp`
   inside the container: any answer below 500 is healthy (an unauthenticated probe gets 401), a
