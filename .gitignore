@@ -35,6 +35,7 @@ ENV/
 # Environment
 .env
 .env.local
+.env.test
 
 # MCP client configuration (may contain secrets)
 .mcp.json
