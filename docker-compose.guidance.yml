@@ -1,0 +1,18 @@
+# Guidance overlay: server instructions and / or skills served over MCP, from a host
+# directory mounted read-only (it must be readable by UID 1001). Example .env:
+#
+#   MCP_GUIDANCE_HOST_DIR=/opt/odoo-mcp-guidance
+#   MCP_INSTRUCTIONS_FILE=/guidance/instructions.md   # container path
+#   MCP_SKILLS_DIR=/guidance/skills                   # container path
+#
+#   docker compose -f docker-compose.yml -f docker-compose.guidance.yml up -d
+#
+# Each variable switches its own feature on; leave one out to keep it off. Both are
+# read at startup: restart the container after changing a file.
+services:
+  odoo-mcp:
+    environment:
+      - MCP_INSTRUCTIONS_FILE
+      - MCP_SKILLS_DIR
+    volumes:
+      - ${MCP_GUIDANCE_HOST_DIR:?set it to the host directory holding the guidance}:/guidance:ro

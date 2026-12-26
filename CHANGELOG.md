@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`MCP_INSTRUCTIONS_FILE`** sends a text file to every client as the server's `instructions`
+  (none were sent before), so a deployment can say which skill to load before which work.
+- **`MCP_SKILLS_DIR`** serves a directory of Agent Skills through the MCP Skills extension
+  (`io.modelcontextprotocol/skills`). `docker-compose.guidance.yml` mounts both read-only.
+  Both are off by default; a configured path that cannot be used stops the server. No skill
+  ships with this package.
+
 ## [2.4.0] - 2026-12-18
 
 ### Added
