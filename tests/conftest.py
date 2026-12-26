@@ -19,10 +19,11 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 TEST_ENCRYPTION_KEY = "test-encryption-key"
 
 # Deployment switches the unit suite must never inherit from the developer's shell.
+# MCP_INSTRUCTIONS_FILE and MCP_SKILLS_DIR are also read at that first import.
 # USERS_DB_PATH is read when ``odoo_mcp.app`` is first imported, which installs the
 # registry verifier for the whole process, so it is cleared here, before any test
 # module imports the package; ``_no_deployment_env`` repeats it per test.
-_DEPLOYMENT_ENV = ("USERS_DB_PATH", "MCP_TRANSPORT")
+_DEPLOYMENT_ENV = ("USERS_DB_PATH", "MCP_TRANSPORT", "MCP_INSTRUCTIONS_FILE", "MCP_SKILLS_DIR")
 for _name in _DEPLOYMENT_ENV:
     os.environ.pop(_name, None)
 

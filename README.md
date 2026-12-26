@@ -587,7 +587,24 @@ env `ODOO_*` credentials become optional (only the `env-admin` fallback uses the
 | `MCP_VALIDATE_PAYLOADS` | No | derived from mode | `true` to validate write payloads against live `fields_get` before issuing a confirmation token. Catches hallucinated fields and readonly writes. |
 | `MCP_SAFETY_AUDIT` | No | — | `true` to log safety audit to stderr |
 | `MCP_DEFAULT_CONTEXT` | No | — | JSON object merged into all contexts (max 4KB) |
+| `MCP_INSTRUCTIONS_FILE` | No | — | Text file sent to every client as the server's `instructions`, e.g. which skill to load before which work. See [Guidance](#guidance-instructions-and-skills). |
+| `MCP_SKILLS_DIR` | No | — | Directory of [Agent Skills](https://agentskills.io/specification) (`<name>/SKILL.md`) served through the MCP Skills extension. See [Guidance](#guidance-instructions-and-skills). |
 | `MCP_BOOTSTRAP_MODELS` | No | `res.partner,sale.order,account.move,product.product,stock.picking` | Models for session-bootstrap (max 20) |
+
+### Guidance: instructions and skills
+
+A deployment can publish its own workflows from files outside this repository. Both features are off by default and independent:
+
+- **`MCP_INSTRUCTIONS_FILE`** tells every connected agent what to do before it works. Claude Code shows the first 4,096 characters by default; the server logs a warning past that. Instructions guide the model, they do not enforce anything: use the safety layer for rules that must hold.
+- **`MCP_SKILLS_DIR`** serves skills with the server (`io.modelcontextprotocol/skills`), to clients that speak MCP `2026-07-28` and support the extension. Other clients keep the same tools. Every caller who can authenticate can read every skill in the directory. Do not also install the same skill as a plugin: it would appear twice.
+
+Set them in the process environment (`env` of the client config, the shell, or compose): the server's own `.env` lookup runs too late for them. A path that cannot be used stops the server. Files are read at startup, so restart after a change. For Docker, use the overlay:
+
+```bash
+MCP_GUIDANCE_HOST_DIR=/opt/odoo-mcp-guidance \
+MCP_INSTRUCTIONS_FILE=/guidance/instructions.md MCP_SKILLS_DIR=/guidance/skills \
+docker compose -f docker-compose.yml -f docker-compose.guidance.yml up -d
+```
 
 ## Documentation
 

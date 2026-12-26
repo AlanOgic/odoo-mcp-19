@@ -18,6 +18,7 @@ from fastmcp_tasks import TasksExtension
 from mcp.types import Icon
 
 from . import __version__
+from .guidance import load_instructions, load_skill_providers
 from .odoo_client import OdooClient, get_env_client
 
 logger = logging.getLogger(__name__)
@@ -119,6 +120,9 @@ _icons = [ODOO_ICON] if ODOO_ICON else None
 
 mcp = FastMCP(
     "Odoo 19+ MCP Server",
+    # Both off unless the deployment configures them (guidance.py).
+    instructions=load_instructions(os.environ),
+    providers=load_skill_providers(os.environ),
     # Without it serverInfo.version is FastMCP's own version.
     version=__version__,
     lifespan=app_lifespan,
