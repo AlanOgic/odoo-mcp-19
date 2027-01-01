@@ -16,12 +16,17 @@ from dataclasses import dataclass
 
 from fastmcp.server.auth import AccessToken
 
-from .auth_verifier import ENV_ADMIN_CLIENT_ID, STATIC_KEY_AUTH
+from .auth_verifier import ENV_ADMIN_CLIENT_ID, REGISTRY_AUTH, STATIC_KEY_AUTH
 from .odoo_client import OdooClient
+from .safety import CallerIdentity
 from .token_crypto import decrypt_secret
 from .users_db import UsersDb, get_users_db
 
 _TTL_SECONDS = 300.0
+
+# ``CallerIdentity.auth`` when no token exists: a STDIO server, or HTTP without authentication.
+STDIO_AUTH = "stdio"
+NO_AUTH = "none"
 
 _cache: dict[str, _Entry] = {}
 _cache_lock = threading.Lock()
@@ -111,12 +116,27 @@ def _caller_token() -> AccessToken | None:
     return token
 
 
-def current_role() -> str | None:
-    """Role claim of the current caller, or None outside multi-user HTTP."""
+def current_caller() -> CallerIdentity:
+    """Identity of the current caller, for the safety check and the audit log.
+
+    The ``auth`` claim decides, not the client id: a registry user whose id reads
+    ``env-admin`` is still that user. A static key is shared, so it names nobody.
+
+    Raises:
+        PermissionError: No caller at all in registry mode (see ``_caller_token``).
+    """
     token = _caller_token()
     if token is None:
-        return None
-    return token.claims.get("role")
+        return CallerIdentity(auth=STDIO_AUTH if _serving_stdio else NO_AUTH, user_id=None, role=None)
+    role = token.claims.get("role")
+    if token.claims.get("auth") == REGISTRY_AUTH:
+        return CallerIdentity(auth=REGISTRY_AUTH, user_id=token.client_id, role=role)
+    return CallerIdentity(auth=STATIC_KEY_AUTH, user_id=None, role=role)
+
+
+def current_role() -> str | None:
+    """Role claim of the current caller, or None outside multi-user HTTP."""
+    return current_caller().role
 
 
 def get_client_for_current_user() -> OdooClient | None:

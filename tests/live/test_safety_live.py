@@ -56,6 +56,7 @@ async def run_tests():
     # Instead, test the safety module directly with real classification + a real Odoo call.
 
     from odoo_mcp.safety import (
+        CallerIdentity,
         RiskLevel,
         audit_log,
         classify_batch,
@@ -160,7 +161,7 @@ async def run_tests():
     # ---- Test 9: Audit log output ----
     header("TEST 9: Audit log to stderr")
     c = classify_operation("res.partner", "unlink", [[1, 2, 3]])
-    audit_log(c, confirmed=True, executed=True)
+    audit_log(c, confirmed=True, executed=True, caller=CallerIdentity("stdio", None, None))
     print("  (check stderr above for [SAFETY AUDIT] JSON entry)")
     check("audit_log did not raise", True)
 

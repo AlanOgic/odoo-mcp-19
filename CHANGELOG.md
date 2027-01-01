@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Safety audit entries name the caller**: `"caller": {"auth", "user_id", "role"}`, on blocked,
+  unconfirmed and executed calls alike. `user_id` is the registry id, never a name, an email or a
+  key, and is null for the shared `MCP_API_KEY`, STDIO and unauthenticated HTTP. Existing keys do
+  not change. `audit_log` requires `caller`, so a new call site cannot leave it out.
+
+### Fixed
+- **A write that was sent but not answered says it may have been applied.** Odoo keeps running a
+  request whose client gave up, so retrying a timed-out `create` can duplicate it, but the error
+  only said "Request timeout". Both write-capable tools now tell the agent to read the records
+  before retrying: after a read timeout, a connection dropped before the full answer, or a 502 /
+  504 from a proxy. Known reads and connections that never opened get no warning. A dropped
+  connection is now reported as such, no longer as "Failed to connect to Odoo".
+
 ## [2.5.0] - 2026-12-26
 
 ### Added
