@@ -177,7 +177,8 @@ The parent_path field contains ancestor IDs separated by '/'.
 
 **Common hierarchical models:**
 - product.category (parent_id)
-- account.group (parent_id)
+- account.account (parent_id, since 19.3)
+- account.group (parent_id, up to 19.2)
 - hr.department (parent_id)
 - stock.location (location_id)
 - knowledge.article (parent_id)

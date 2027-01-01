@@ -5,6 +5,7 @@ source / docs; ``odoo://session`` is live (context_get + user + languages).
 """
 
 import json
+import re
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -81,6 +82,19 @@ def test_security_model_reference_states_the_composition_rules():
     assert "allow" in ref["record_rules"]["default"].lower()
     assert "and" in ref["record_rules"]["global_rules"].lower() and "or" in ref["record_rules"]["group_rules"].lower()
     assert "fields_get" in ref["field_groups"]["symptom"]
+
+
+def test_security_model_reference_covers_ir_access_since_19_4():
+    ref = orm_guides.security_model_reference()
+    access = ref["ir_access"]
+    assert access["since"] == "19.4"
+    assert access["model"] == "ir.access"
+    assert re.search(r"\bOR\b", access["permissions"]) and "group" in access["permissions"]
+    assert re.search(r"\bAND\b", access["restrictions"]) and "no group" in access["restrictions"]
+    assert "no access" in access["default"].lower()
+    # The legacy sections must say which versions they describe.
+    assert "19.3" in ref["access_rights"]["versions"]
+    assert "19.3" in ref["record_rules"]["versions"]
 
 
 def test_security_model_reference_points_to_the_callable_checks():

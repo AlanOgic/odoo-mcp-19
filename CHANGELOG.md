@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`odoo://api/version-drift` lists the models and fields renamed in Odoo 19.2 and 19.3**, read in
+  the Community branches 19.0 to saas-20.1: `product_uom` / `product_uom_id` → `uom_id` on
+  stock, purchase and mrp models (sale and invoice lines keep `product_uom_id`), `stock.scrap` →
+  `stock.move` and its `action_scrap`, `hr.leave.type` →
+  `hr.work.entry.type`, `res.bank` and the `res.partner.bank` field names, `hr.contract.type` →
+  `hr.employee.type`, `account.group` → `account.account.parent_id`. An unknown model or an
+  invalid field now points there.
+- **`odoo://api/security-model` explains `ir.access`**, the one access model since 19.4. It only
+  described `ir.model.access` and `ir.rule`, which no longer exist there.
+
+### Changed
+- **`ir.profile.query` is a privileged model.** On Odoo 20.0 its `action_explain_analyse` executes
+  recorded SQL (and rolls it back); `permissive` mode let it through without confirmation.
+
+### Fixed
+- The hierarchical-query prompt and `odoo://hierarchical` recommended `account.group` on every
+  version. It is removed since 19.3, where `account.account` has `parent_id`.
+- `action_update_taxes`, `action_view_reception_report`, `add_members` (removed in 19.4) and
+  `action_update_prices` (removed in 20.0) say so in their description; `add_members` names its
+  replacement.
+- The 403 suggestions named `ir.rule` only; they now name `ir.access` for 19.4 and later.
+
 ## [2.5.0] - 2026-12-26
 
 ### Added
