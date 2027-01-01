@@ -585,7 +585,7 @@ env `ODOO_*` credentials become optional (only the `env-admin` fallback uses the
 | `MCP_READ_ONLY` | No | derived from mode | `true` to reject every method that is not a known read. Fail-closed: the gate is `method not in SAFE_METHODS`, so unrecognised methods (`message_post`, `toggle_active`, `convert_opportunity`, `create_from_urls`, …) are blocked rather than assumed safe. The 11 SAFE_METHODS (`search_read`, `read`, `fields_get`, …) pass through. |
 | `MCP_WRITE_ALLOWLIST` | No | empty | Comma-separated `model.method` (or `model.*`) entries permitted as side effects. Enforced under `locked` mode, or whenever set explicitly. |
 | `MCP_VALIDATE_PAYLOADS` | No | derived from mode | `true` to validate write payloads against live `fields_get` before issuing a confirmation token. Catches hallucinated fields and readonly writes. |
-| `MCP_SAFETY_AUDIT` | No | — | `true` to log safety audit to stderr |
+| `MCP_SAFETY_AUDIT` | No | — | `true` to log safety audit to stderr. Each entry names its caller: how they authenticated, the registry user id and the role, never a name, an email or a key |
 | `MCP_DEFAULT_CONTEXT` | No | — | JSON object merged into all contexts (max 4KB) |
 | `MCP_INSTRUCTIONS_FILE` | No | — | Text file sent to every client as the server's `instructions`, e.g. which skill to load before which work. See [Guidance](#guidance-instructions-and-skills). |
 | `MCP_SKILLS_DIR` | No | — | Directory of [Agent Skills](https://agentskills.io/specification) (`<name>/SKILL.md`) served through the MCP Skills extension. See [Guidance](#guidance-instructions-and-skills). |
