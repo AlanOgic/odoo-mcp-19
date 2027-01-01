@@ -637,7 +637,7 @@ def get_json2_protocol() -> str:
 
 @mcp.resource(
     "odoo://api/version-drift",
-    description="ORM renames since Odoo 15.2 (name_get, args→domain, read_group, check_access…) "
+    description="Renames since Odoo 15.2: ORM methods, and models/fields of 19.x (stock.scrap, uom_id, account.group…) "
     "and their JSON-2 impact",
 )
 def get_version_drift() -> str:
@@ -844,7 +844,7 @@ def get_resource_templates() -> str:
                 "example": "odoo://api/json2-protocol",
             },
             "odoo://api/version-drift": {
-                "description": "ORM renames since 15.2 and what to call instead over JSON-2",
+                "description": "ORM, model and field renames since 15.2 and what to use instead over JSON-2",
                 "example": "odoo://api/version-drift",
             },
             "odoo://api/x2many-commands": {

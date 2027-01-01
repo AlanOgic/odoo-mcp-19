@@ -12,6 +12,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unconfirmed and executed calls alike. `user_id` is the registry id, never a name, an email or a
   key, and is null for the shared `MCP_API_KEY`, STDIO and unauthenticated HTTP. Existing keys do
   not change. `audit_log` requires `caller`, so a new call site cannot leave it out.
+- **`odoo://api/version-drift` lists the models and fields renamed in Odoo 19.2 and 19.3**, read in
+  the Community branches 19.0 to saas-20.1: `product_uom` / `product_uom_id` → `uom_id` on
+  stock, purchase and mrp models (sale and invoice lines keep `product_uom_id`), `stock.scrap` →
+  `stock.move` and its `action_scrap`, `hr.leave.type` →
+  `hr.work.entry.type`, `res.bank` and the `res.partner.bank` field names, `hr.contract.type` →
+  `hr.employee.type`, `account.group` → `account.account.parent_id`. An unknown model or an
+  invalid field now points there.
+- **`odoo://api/security-model` explains `ir.access`**, the one access model since 19.4. It only
+  described `ir.model.access` and `ir.rule`, which no longer exist there.
+
+### Changed
+- **`ir.profile.query` is a privileged model.** On Odoo 20.0 its `action_explain_analyse` executes
+  recorded SQL (and rolls it back); `permissive` mode let it through without confirmation.
 
 ### Fixed
 - **A write that was sent but not answered says it may have been applied.** Odoo keeps running a
@@ -20,6 +33,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before retrying: after a read timeout, a connection dropped before the full answer, or a 502 /
   504 from a proxy. Known reads and connections that never opened get no warning. A dropped
   connection is now reported as such, no longer as "Failed to connect to Odoo".
+- The hierarchical-query prompt and `odoo://hierarchical` recommended `account.group` on every
+  version. It is removed since 19.3, where `account.account` has `parent_id`.
+- `action_update_taxes`, `action_view_reception_report`, `add_members` (removed in 19.4) and
+  `action_update_prices` (removed in 20.0) say so in their description; `add_members` names its
+  replacement.
+- The 403 suggestions named `ir.rule` only; they now name `ir.access` for 19.4 and later.
 
 ## [2.5.0] - 2026-12-26
 

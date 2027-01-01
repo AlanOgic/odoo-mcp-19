@@ -187,11 +187,16 @@ def test_action_view_invoice_is_listed_on_orders_not_on_invoices():
     assert "action_view_invoice" in modules["purchase"]["special_methods"]
 
 
-def test_the_account_hierarchy_is_account_group():
+def test_the_account_hierarchy_depends_on_the_version():
+    """account.group up to 19.2; account.account.parent_id since 19.3."""
     models = KNOWLEDGE["hierarchical_models"]["common_models"]
-    assert "account.account" not in models
+    assert models["account.account"]["parent_field"] == "parent_id"
+    assert "19.3" in models["account.account"]["note"]
     assert models["account.group"]["parent_field"] == "parent_id"
-    assert "account.account (parent_id)" not in _render("hierarchical-query")
+    assert "19.2" in models["account.group"]["note"]
+    rendered = _render("hierarchical-query")
+    assert "account.account (parent_id, since 19.3)" in rendered
+    assert "account.group (parent_id, up to 19.2)" in rendered
 
 
 def test_no_shipped_text_writes_x2many_commands_as_tuples():

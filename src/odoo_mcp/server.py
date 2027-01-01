@@ -565,7 +565,10 @@ def _failure_response(model: str, method: str, error_msg: str, start_time: float
     if _VERSION_REFUSAL_PATTERN in lowered:
         hint = None  # the error itself names the replacement and odoo://api/version-drift
     elif _MISSING_MODEL_RE.search(lowered):
-        hint = "Read odoo://find-model/{concept} to find the model by what it holds, or odoo://models for the list."
+        hint = (
+            "Read odoo://find-model/{concept} to find the model by what it holds, odoo://models for the list, or "
+            "odoo://api/version-drift if it was renamed."
+        )
     elif all(p in lowered for p in _MISSING_METHOD_PATTERNS):
         hint = (
             f"'{method}' does not exist on '{model}' in this Odoo version. Read odoo://methods/{model} for the "
@@ -574,7 +577,8 @@ def _failure_response(model: str, method: str, error_msg: str, start_time: float
     elif _is_field_error(error_msg):
         hint = (
             f"Field name error detected. Read odoo://model/{model}/fields to get exact field names "
-            f"(odoo://model/{model}/quick-schema for the short list)."
+            f"(odoo://model/{model}/quick-schema for the short list). A field that used to exist may be renamed: "
+            f"odoo://api/version-drift."
         )
     elif suggestion:
         hint = f"Check odoo://methods/{model} or odoo://module-knowledge for special methods"

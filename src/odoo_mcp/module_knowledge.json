@@ -631,7 +631,12 @@
       "account.group": {
         "parent_field": "parent_id",
         "has_parent_store": true,
-        "note": "In the 19.0 source the account hierarchy is account.group; account.account has no parent_id there."
+        "note": "Odoo 19.0 to 19.2 only: removed in 19.3, where account.account carries the hierarchy."
+      },
+      "account.account": {
+        "parent_field": "parent_id",
+        "has_parent_store": true,
+        "note": "Since Odoo 19.3. Before that account.account has no parent_id: use account.group."
       },
       "hr.department": {
         "parent_field": "parent_id",
@@ -2047,11 +2052,11 @@
         },
         "action_update_taxes": {
           "params": {},
-          "description": "Recompute taxes on order lines"
+          "description": "Recompute taxes on order lines (up to Odoo 19.3; removed in 19.4)"
         },
         "action_update_prices": {
           "params": {},
-          "description": "Update prices based on current pricelist"
+          "description": "Update prices based on current pricelist (up to Odoo 19.4; removed in 20.0)"
         },
         "action_view_invoice": {
           "params": {
@@ -2261,7 +2266,7 @@
         },
         "action_view_reception_report": {
           "params": {},
-          "description": "View reception report"
+          "description": "View reception report (up to Odoo 19.3; removed in 19.4)"
         }
       }
     },
@@ -2384,7 +2389,7 @@
           "params": {
             "partner_ids": "list[integer]"
           },
-          "description": "Add members to channel",
+          "description": "Add members to channel (up to Odoo 19.3; removed in 19.4: create discuss.channel.member records with channel_id and partner_id instead)",
           "requires_ids": true
         }
       },
@@ -2774,20 +2779,24 @@
       "patterns": [
         {
           "match": "ir.rule",
-          "suggestion": "Record-level security rule blocking access to {model}. The current user's ir.rule prevents this operation"
+          "suggestion": "Record-level security rule blocking access to {model}. The current user's record rules (ir.rule up to 19.3, ir.access since 19.4) prevent this operation"
         },
         {
           "match": "group_",
           "suggestion": "User lacks the required security group for this operation on {model}. Check user groups in Odoo settings"
         }
       ],
-      "suggestion": "Permission denied on {model}. Verify API key permissions and record-level access rules (ir.rule)."
+      "suggestion": "Permission denied on {model}. Verify API key permissions and record-level access rules (ir.rule up to 19.3, ir.access since 19.4)."
     },
     "404": {
       "patterns": [
         {
           "match": "the method",
           "suggestion": "Method not found on {model}: it does not exist in this Odoo version. read_group, check_access_rights, check_access_rule, toggle_active and name_get are gone since Odoo Online 19.1. Read odoo://methods/{model} for the methods that exist and odoo://api/version-drift for replacements."
+        },
+        {
+          "match": "the model",
+          "suggestion": "Model '{model}' does not exist on this server: it is misspelled, its module is not installed, or Odoo renamed it. Read odoo://api/version-drift for models renamed in 19.x, or search with odoo://find-model."
         },
         {
           "match": "record does not exist",

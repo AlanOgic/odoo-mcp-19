@@ -153,13 +153,28 @@ def mail_thread_reference() -> Dict[str, Any]:
 def security_model_reference() -> Dict[str, Any]:
     """How ACLs, record rules and field groups compose, and how to test access over JSON-2."""
     return {
+        "ir_access": {
+            "since": "19.4",
+            "model": "ir.access",
+            "replaces": "ir.model.access and ir.rule, which no longer exist from 19.4 on.",
+            "fields": "model_id, group_id, operation (subset of 'crud': create, read, update, delete), domain, active",
+            "permissions": "A row with a group grants its operations on the records matching its domain (no domain = "
+            "all). The rows of all the user's groups combine with OR.",
+            "restrictions": "A row with no group limits every user to the records matching its domain. Restrictions "
+            "combine with AND, on top of the permissions.",
+            "default": "No permission row for the user's groups = no access, even if restrictions exist.",
+            "domain_scope": "A Python expression with time, user, company_id (int) and company_ids (list).",
+            "source": "odoo/addons/base/models/ir_access.py @ saas-19.4 and 20.0",
+        },
         "access_rights": {
+            "versions": "19.0 to 19.3 (see ir_access for 19.4+)",
             "model": "ir.model.access",
             "semantics": "Grants read/write/create/unlink on a whole model to a group. No matching line = no access.",
             "composition": "Additive: a user's rights are the union of every group they belong to.",
             "perm_meaning": "perm_read / perm_write / perm_create / perm_unlink mean 'granted'.",
         },
         "record_rules": {
+            "versions": "19.0 to 19.3 (see ir_access for 19.4+)",
             "model": "ir.rule",
             "semantics": "Per-record conditions (domain_force) evaluated after the ACL, per operation.",
             "default": "Default-allow: if the ACL grants access and no rule applies, the record is accessible.",

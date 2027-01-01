@@ -92,7 +92,7 @@ def json2_protocol_reference() -> Dict[str, Any]:
 
 
 def version_drift_reference() -> Dict[str, Any]:
-    """ORM renames and removals since Odoo 15.2 that break calls written from older knowledge."""
+    """Renames and removals since Odoo 15.2 that break calls written from older knowledge."""
     changes: List[Dict[str, str]] = [
         {
             "since": "20.0",
@@ -125,6 +125,56 @@ def version_drift_reference() -> Dict[str, Any]:
             "json2_impact": "The datas field is gone: a create/write carrying 'datas' drops it with a warning and "
             "stores an empty attachment. Send the content in 'raw'.",
             "source": "ir.attachment fields_get on Odoo Online 19.3 (no 'datas'); ir_attachment._check_contents",
+        },
+        {
+            "since": "19.3",
+            "old": "account.group, account.account.group_id",
+            "use": "account.account.parent_id — accounts form the hierarchy themselves (parent_path works too)",
+            "json2_impact": "The account.group model no longer exists (404).",
+            "source": "account/models/account_account.py @ saas-19.3",
+        },
+        {
+            "since": "19.3",
+            "old": "hr.contract.type; contract_type_id on hr.employee, hr.job and hr.version; "
+            "hr.version.employee_type",
+            "use": "hr.employee.type, employee_type_id",
+            "json2_impact": "The hr.contract.type model no longer exists (404); the old field names are invalid.",
+            "source": "hr/models/hr_employee_type.py, hr_version.py @ saas-19.3",
+        },
+        {
+            "since": "19.2",
+            "old": "product_uom on stock.move, repair.order and stock.warehouse.orderpoint; product_uom_id on the "
+            "other stock, purchase and mrp models (stock.move.line, stock.quant, stock.lot, purchase.order.line, "
+            "product.supplierinfo, mrp.bom, mrp.bom.line, mrp.production, mrp.workorder…)",
+            "use": "uom_id",
+            "json2_impact": "The old names are invalid fields on those models. Sales, accounting, expense and POS "
+            "models keep product_uom_id (sale.order.line, account.move.line, hr.expense, pos.order.line…): "
+            "check odoo://model/{model}/quick-schema.",
+            "source": "stock/models/stock_move.py, purchase/models/purchase_order_line.py, mrp/models/mrp_bom.py "
+            "@ saas-19.2",
+        },
+        {
+            "since": "19.2",
+            "old": "stock.scrap",
+            "use": "stock.move: read scraps with is_scrap = true; to scrap, create the move then call its "
+            "action_scrap (setting is_scrap alone moves no stock)",
+            "json2_impact": "The stock.scrap model no longer exists (404).",
+            "source": "stock/models/stock_move.py @ saas-19.2",
+        },
+        {
+            "since": "19.2",
+            "old": "hr.leave.type; holiday_status_id on hr.leave, hr.leave.allocation and the time off reports",
+            "use": "hr.work.entry.type, work_entry_type_id",
+            "json2_impact": "The hr.leave.type model no longer exists (404); holiday_status_id is an invalid field.",
+            "source": "hr_holidays/models/hr_leave.py @ saas-19.2",
+        },
+        {
+            "since": "19.2",
+            "old": "res.bank; bank_id, acc_number and acc_holder_name on res.partner.bank; account.journal.bank_id",
+            "use": "fields on res.partner.bank: bank_name, bank_bic, account_number, holder_name; "
+            "account.journal.bank_name",
+            "json2_impact": "The res.bank model no longer exists (404); the old field names are invalid.",
+            "source": "odoo/addons/base/models/res_partner_bank.py @ saas-19.2",
         },
         {
             "since": "19.1",
@@ -249,8 +299,10 @@ def version_drift_reference() -> Dict[str, Any]:
         },
     ]
     return {
-        "description": "ORM API changes since Odoo 15.2 that make calls written from older docs fail over JSON-2",
-        "usage": "When a method name or parameter 404s/422s, look it up here before retrying.",
+        "description": "ORM API changes since Odoo 15.2, and common models and fields renamed since 19.0, that make "
+        "calls written from older docs fail over JSON-2",
+        "usage": "When a model, method, field or parameter is refused (404, 422, invalid field), look it up here "
+        "before retrying.",
         "changes": changes,
         "source": "developer/reference/backend/orm/changelog.rst",
     }

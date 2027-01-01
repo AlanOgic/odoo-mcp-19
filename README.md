@@ -307,12 +307,12 @@ token issued for `unlink([1])` and reuse it on `unlink([1, 2, …, 1000])`.
 | `odoo://model-limitations` | Known model issues + runtime problems |
 | `odoo://server-status` | Runtime safety posture (mode, host, allowlist, warnings). Non-secret. **New in v1.16.0.** |
 | `odoo://api/json2-protocol` | JSON-2 contract: body keys, error shape, status codes, transaction rule. **New in v1.18.0.** |
-| `odoo://api/version-drift` | ORM renames since 15.2 (`name_get`, `args`→`domain`, `read_group`…) and what to call instead. **New in v1.18.0.** |
+| `odoo://api/version-drift` | ORM renames since 15.2 (`name_get`, `args`→`domain`, `read_group`…), models and fields renamed in 19.x (`stock.scrap`, `uom_id`, `account.group`…), and what to use instead. **New in v1.18.0.** |
 | `odoo://api/x2many-commands` | One2many/Many2many command triples with examples. **New in v1.18.0.** |
 | `odoo://api-index` | Live catalogue of installed modules and readable models (`/doc-bearer/index.json`, cached per user). **New in v1.18.0.** |
 | `odoo://api/datetime` | Server date formats, UTC storage, client-side tz, dynamic domain values (`'-3d +1H'`), date parts. **New in v1.18.0.** |
 | `odoo://api/mail-thread` | `message_post` signature, notification kill-switch context keys, followers, activities. **New in v1.18.0.** |
-| `odoo://api/security-model` | How ACLs, record rules and field groups compose; `has_access` / `has_group` checks. **New in v1.18.0.** |
+| `odoo://api/security-model` | How ACLs, record rules (`ir.access` since 19.4) and field groups compose; `has_access` / `has_group` checks. **New in v1.18.0.** |
 | `odoo://api/web-read` | `web_read` / `web_search_read` / `web_save` nested specification. **New in v1.18.0.** |
 | `odoo://api/xmlids` | XML id resolution over JSON-2 (`check_object_reference`) and custom model/field constraints. **New in v1.18.0.** |
 | `odoo://session` | Live identity: uid, login, lang, tz, current and allowed companies, installed languages. **New in v1.18.0.** |
@@ -357,7 +357,7 @@ Only writes are blocked — reads stay open on every model, the connected Odoo a
 
 ### Privileged models (admin only, always confirm)
 
-`ir.actions.server`, `base.automation`, `ir.cron`, `ir.model`, `ir.model.fields`, `ir.default`, `ir.ui.view`, `website.page`, `website.controller.page`
+`ir.actions.server`, `base.automation`, `ir.cron`, `ir.model`, `ir.model.fields`, `ir.default`, `ir.ui.view`, `website.page`, `website.controller.page`, `ir.profile.query`
 
 These run code or reshape the database. STDIO, the static `MCP_API_KEY` and the `admin` role may write to them — automations, scheduled actions, custom models and fields — and every side-effect call confirms, in every safety mode. Any other multi-user role is refused.
 

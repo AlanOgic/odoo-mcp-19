@@ -183,6 +183,8 @@ PRIVILEGED_MODELS = frozenset(
         # _inherits ir.ui.view: their vals carry the view's arch and inherit_id.
         "website.page",
         "website.controller.page",
+        # Odoo 20.0: action_explain_analyse executes the recorded SQL (rolled back).
+        "ir.profile.query",
     }
 )
 

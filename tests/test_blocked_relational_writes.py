@@ -467,6 +467,8 @@ class TestPrivilegedModels:
         # _inherits ir.ui.view: a write on a page writes the view's arch.
         "website.page",
         "website.controller.page",
+        # 20.0: action_explain_analyse executes the recorded SQL.
+        "ir.profile.query",
     ]
 
     @pytest.mark.parametrize("model", MODELS)
