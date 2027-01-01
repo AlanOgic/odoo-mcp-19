@@ -19,6 +19,7 @@ import odoo_mcp
 import odoo_mcp.server as server
 from odoo_mcp.app import mcp
 from odoo_mcp.constants import DEFAULT_LIMIT, MAX_LIMIT
+from odoo_mcp.safety import CallerIdentity
 
 INVALID_FIELD_500 = (
     "Request failed: 500 INTERNAL SERVER ERROR for url: https://odoo.example/json/2/res.partner/search_read\n"
@@ -35,7 +36,7 @@ def _strict(monkeypatch):
     for name in ("MCP_READ_ONLY", "MCP_WRITE_ALLOWLIST", "MCP_VALIDATE_PAYLOADS"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("MCP_SAFETY_MODE", "strict")
-    monkeypatch.setattr(server, "current_role", lambda: None)
+    monkeypatch.setattr(server, "current_caller", lambda: CallerIdentity("stdio", None, None))
 
 
 def _client(effect=None, version=(19, 3)):

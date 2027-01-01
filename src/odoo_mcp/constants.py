@@ -699,3 +699,7 @@ RATE_LIMIT_STATUS = 429
 RATE_LIMIT_MAX_RETRIES = 1
 RATE_LIMIT_RETRY_DEFAULT_DELAY = 1.0  # seconds, when Retry-After is absent or unparseable
 RATE_LIMIT_RETRY_MAX_DELAY = 5.0  # seconds, ceiling applied to Retry-After
+
+# A reverse proxy answered in Odoo's place: 502 when it lost Odoo, 504 when it gave up
+# waiting. Neither says whether Odoo finished the request.
+UNKNOWN_OUTCOME_STATUSES = frozenset({502, 504})

@@ -15,6 +15,7 @@ from typing import Any, Sequence, cast
 
 import requests
 from dotenv import load_dotenv
+from urllib3.exceptions import ProtocolError, ReadTimeoutError
 
 from .arg_mapping import VERSION_SENSITIVE_METHODS, convert_args_to_v2
 from .constants import (
@@ -23,6 +24,7 @@ from .constants import (
     RATE_LIMIT_RETRY_MAX_DELAY,
     RATE_LIMIT_STATUS,
     SERVER_VERSION_TTL,
+    UNKNOWN_OUTCOME_STATUSES,
 )
 from .safety import is_side_effect_method
 
@@ -147,6 +149,12 @@ class OdooClient:
         try:
             response = self._post_with_rate_limit_retry(url, payload, retry_allowed=not is_side_effect_method(method))
 
+            if response.status_code in UNKNOWN_OUTCOME_STATUSES and is_side_effect_method(method):
+                raise ValueError(
+                    f"Request failed: {response.status_code} {response.reason} for url: {response.url}"
+                    f"{_unknown_outcome_warning(model, method)}"
+                )
+
             # Extract Odoo error details from response body BEFORE raise_for_status
             if response.status_code >= 400:
                 try:
@@ -171,12 +179,27 @@ class OdooClient:
             # that legitimately returns a dict containing one.
             return response.json()
 
-        except requests.exceptions.Timeout as e:
-            raise TimeoutError(f"Request timeout after {self.timeout}s: {e}")
-        except requests.exceptions.ConnectionError as e:
-            raise ConnectionError(f"Failed to connect to Odoo: {e}")
         except requests.exceptions.RequestException as e:
-            raise ValueError(f"Request failed: {e}")
+            raise self._transport_error(e, model, method)
+
+    def _transport_error(self, e: requests.exceptions.RequestException, model: str, method: str) -> Exception:
+        """The exception to raise for a failed request, warning when a side effect may have been applied.
+
+        Only a request that was never sent is free of doubt: a connect timeout, or a refused,
+        DNS or TLS failure. requests reports a read timeout after the headers as a
+        ConnectionError, so the urllib3 cause decides, not the requests class alone.
+        """
+        warning = _unknown_outcome_warning(model, method)
+        cause = e.args[0] if e.args else None
+        if isinstance(e, requests.exceptions.ConnectTimeout):
+            return TimeoutError(f"Request timeout after {self.timeout}s: {e}")
+        if isinstance(e, requests.exceptions.Timeout) or isinstance(cause, ReadTimeoutError):
+            return TimeoutError(f"Request timeout after {self.timeout}s: {e}{warning}")
+        if isinstance(cause, ProtocolError):
+            return ConnectionError(f"Lost the connection to Odoo before its full answer: {e}{warning}")
+        if isinstance(e, requests.exceptions.ConnectionError):
+            return ConnectionError(f"Failed to connect to Odoo: {e}")
+        return ValueError(f"Request failed: {e}")
 
     def _post_with_rate_limit_retry(
         self, url: str, payload: dict[str, Any], *, retry_allowed: bool = True
@@ -352,6 +375,21 @@ def _is_doc_refusal(status_code: int) -> bool:
     throttling and clears on retry like a 5xx.
     """
     return 400 <= status_code < 500 and status_code != RATE_LIMIT_STATUS
+
+
+def _unknown_outcome_warning(model: str, method: str) -> str:
+    """What to add to the error of a call that was sent but not answered.
+
+    Odoo does not stop when its client gives up, and a worker can die after it committed,
+    so a side effect may be there anyway. Part of the message rather than a response field, so that
+    ``execute_method`` and ``batch_execute`` both pass it on. Empty for reads.
+    """
+    if not is_side_effect_method(method):
+        return ""
+    return (
+        f"\nThis call may have been applied: Odoo may have finished '{method}' on '{model}', or still be running it. "
+        f"Do not retry yet: read the affected records first, because a second call can apply it twice."
+    )
 
 
 def _retry_after_delay(header_value: str | None) -> float:

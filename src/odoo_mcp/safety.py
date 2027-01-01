@@ -13,7 +13,7 @@ import json
 import logging
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Callable
@@ -872,6 +872,20 @@ def classify_batch(
 # ----- Audit Logger -----
 
 
+@dataclass(frozen=True)
+class CallerIdentity:
+    """Who made a call, as the audit log records it: never a name, an email or a key.
+
+    ``auth`` is ``registry`` (personal key), ``static`` (the shared MCP_API_KEY),
+    ``stdio`` or ``none`` (HTTP without authentication). Only ``registry`` has a
+    ``user_id``: the other three do not identify a person.
+    """
+
+    auth: str
+    user_id: str | None
+    role: str | None
+
+
 def _is_audit_enabled() -> bool:
     """Check if audit logging is enabled (read from env on each call)."""
     return os.environ.get("MCP_SAFETY_AUDIT", "").lower() == "true"
@@ -881,11 +895,14 @@ def audit_log(
     classification: SafetyClassification,
     confirmed: bool,
     executed: bool,
+    *,
+    caller: CallerIdentity,
 ) -> None:
     """
     Write an audit log entry to stderr. Silent on failure.
 
-    Only active when MCP_SAFETY_AUDIT=true.
+    Only active when MCP_SAFETY_AUDIT=true. ``caller`` is required so that a new call
+    site cannot leave out who made the call; pass the identity the check itself used.
     """
     if not _is_audit_enabled():
         return
@@ -894,6 +911,7 @@ def audit_log(
         entry = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "event": "safety_audit",
+            "caller": asdict(caller),
             "model": classification.model,
             "method": classification.method,
             "risk_level": classification.risk_level.value,
