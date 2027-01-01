@@ -49,6 +49,7 @@ from .models import (
 from .odoo_client import get_odoo_client
 from .safety import (
     BLOCKED_MODELS,
+    CallerIdentity,
     RiskLevel,
     SafetyClassification,
     audit_log,
@@ -57,7 +58,7 @@ from .safety import (
     is_side_effect_method,
 )
 from .safety_profile import get_profile
-from .user_clients import current_role
+from .user_clients import current_caller
 from .utils import (
     _dumps,
     _get_live_doc,
@@ -353,12 +354,13 @@ def _classify_and_gate(
     success response can report it — a caller must be able to see *why* a write
     was or was not gated.
     """
+    caller = current_caller()
     classification = classify_operation(
-        model, method, args, kwargs, role=current_role(), fields_loader=_fields_loader(odoo)
+        model, method, args, kwargs, role=caller.role, fields_loader=_fields_loader(odoo)
     )
 
     if classification.risk_level == RiskLevel.BLOCKED:
-        audit_log(classification, confirmed=confirmed, executed=False)
+        audit_log(classification, confirmed=confirmed, executed=False, caller=caller)
         return (
             ExecuteMethodResponse(
                 success=False,
@@ -396,7 +398,7 @@ def _classify_and_gate(
         # captures what would actually be sent to Odoo.
         decision = _confirmation_gate(model, method, {"args": args, "kwargs": kwargs}, confirmed, confirmation_token)
         if decision.outcome == "issue":
-            audit_log(classification, confirmed=False, executed=False)
+            audit_log(classification, confirmed=False, executed=False, caller=caller)
             message = classification.reason
             if classification.cascade_warning:
                 message += f"\n\nWARNING: {classification.cascade_warning}"
@@ -426,7 +428,7 @@ def _classify_and_gate(
             )
 
     if classification.risk_level != RiskLevel.SAFE:
-        audit_log(classification, confirmed=confirmed, executed=True)
+        audit_log(classification, confirmed=confirmed, executed=True, caller=caller)
     return None, classification
 
 
@@ -826,6 +828,7 @@ def _batch_safety_gate(
     confirmed: bool,
     confirmation_token: str | None,
     start_time: float,
+    caller: CallerIdentity,
 ) -> BatchExecuteResponse | None:
     """Refuse BLOCKED ops, run the confirmation gate, audit what will proceed.
 
@@ -834,7 +837,7 @@ def _batch_safety_gate(
     blocked = [c for c in classifications if c.risk_level == RiskLevel.BLOCKED]
     if blocked:
         for c in blocked:
-            audit_log(c, confirmed=confirmed, executed=False)
+            audit_log(c, confirmed=confirmed, executed=False, caller=caller)
         blocked_models = ", ".join(sorted({c.model for c in blocked}))
         return _batch_response(
             operations,
@@ -854,7 +857,7 @@ def _batch_safety_gate(
         if decision.outcome == "issue":
             for c in classifications:
                 if c.requires_confirmation:
-                    audit_log(c, confirmed=False, executed=False)
+                    audit_log(c, confirmed=False, executed=False, caller=caller)
             return _batch_response(
                 operations,
                 [],
@@ -873,7 +876,7 @@ def _batch_safety_gate(
 
     for c in classifications:
         if c.risk_level != RiskLevel.SAFE:
-            audit_log(c, confirmed=confirmed, executed=True)
+            audit_log(c, confirmed=confirmed, executed=True, caller=caller)
     return None
 
 
@@ -966,12 +969,20 @@ async def batch_execute(
     odoo = get_odoo_client()
     await progress.set_total(len(operations))
 
+    caller = current_caller()
     # Off the loop thread: the relational check may call fields_get.
     classifications, overall_risk, any_needs_confirmation = await _run_blocking(
-        classify_batch, operations, role=current_role(), fields_loader=_fields_loader(odoo)
+        classify_batch, operations, role=caller.role, fields_loader=_fields_loader(odoo)
     )
     gated = _batch_safety_gate(
-        operations, classifications, overall_risk, any_needs_confirmation, confirmed, confirmation_token, start_time
+        operations,
+        classifications,
+        overall_risk,
+        any_needs_confirmation,
+        confirmed,
+        confirmation_token,
+        start_time,
+        caller,
     )
     if gated:
         return gated

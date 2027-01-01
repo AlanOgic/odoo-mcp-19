@@ -15,6 +15,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from odoo_mcp import server
+from odoo_mcp.safety import CallerIdentity
 
 WRITE_OPS = [
     {"model": "res.partner", "method": "write", "args_json": '[[7], {"name": "Renamed"}]'},
@@ -33,7 +34,7 @@ def odoo(monkeypatch):
 @pytest.fixture
 def role(monkeypatch):
     current = {"value": None}  # None: STDIO / single-user operator
-    monkeypatch.setattr(server, "current_role", lambda: current["value"])
+    monkeypatch.setattr(server, "current_caller", lambda: CallerIdentity("stdio", None, current["value"]))
     return current
 
 

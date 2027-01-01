@@ -19,6 +19,8 @@ from .users_db import UsersDb
 ENV_ADMIN_CLIENT_ID = "env-admin"
 # "auth" claim of the static MCP_API_KEY identity — the only one served by the env Odoo account.
 STATIC_KEY_AUTH = "static"
+# "auth" claim of a personal registry key — the only one whose client_id names a person.
+REGISTRY_AUTH = "registry"
 
 
 class DbTokenVerifier(TokenVerifier):
@@ -51,6 +53,6 @@ class DbTokenVerifier(TokenVerifier):
                 "role": identity.role,
                 "name": identity.name,
                 "email": identity.email,
-                "auth": "registry",
+                "auth": REGISTRY_AUTH,
             },
         )

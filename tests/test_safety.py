@@ -16,12 +16,15 @@ from odoo_mcp.safety import (
     HIGH_METHODS,
     SAFE_METHODS,
     SENSITIVE_MODELS,
+    CallerIdentity,
     RiskLevel,
     SafetyClassification,
     audit_log,
     classify_batch,
     classify_operation,
 )
+
+OPERATOR = CallerIdentity(auth="stdio", user_id=None, role=None)
 
 # =====================================================
 # Test: SAFE methods
@@ -416,14 +419,14 @@ class TestAuditLogging:
         with patch.dict(os.environ, {}, clear=True):
             with caplog.at_level("INFO", logger="odoo_mcp.safety"):
                 classification = classify_operation("res.partner", "unlink", [[1]])
-                audit_log(classification, confirmed=False, executed=False)
+                audit_log(classification, confirmed=False, executed=False, caller=OPERATOR)
             assert not any("[SAFETY AUDIT]" in r.message for r in caplog.records)
 
     def test_audit_enabled(self, caplog):
         with patch.dict(os.environ, {"MCP_SAFETY_AUDIT": "true"}):
             with caplog.at_level("INFO", logger="odoo_mcp.safety"):
                 classification = classify_operation("res.partner", "unlink", [[1]])
-                audit_log(classification, confirmed=True, executed=True)
+                audit_log(classification, confirmed=True, executed=True, caller=OPERATOR)
             audit_records = [r for r in caplog.records if "[SAFETY AUDIT]" in r.message]
             assert len(audit_records) == 1
             # The message format is "[SAFETY AUDIT] {json}" — parse the JSON
@@ -450,6 +453,7 @@ class TestAuditLogging:
                     ),
                     confirmed=False,
                     executed=False,
+                    caller=OPERATOR,
                 )
             except Exception:
                 pytest.fail("audit_log should never raise")
